@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Patienser</title>
+<meta name="claude:search" content="Tre patienser att spela i mobilen: Idioten (Aces Up), Harpan (Klondike) och Pyramiden. Man tappar eller drar kort på ett grönt filtbord, med ångra, regler, statistik, konfetti vid vinst och val mellan svenska och engelska.">
+<meta name="theme-color" content="#0f3b2c">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--felt:#0f3b2c;--felt2:#0a2b20;--ink:#f3efe4;--dim:#a9c2b5;--card:#fffdf7;--cink:#1b1d22;--red:#c8202f;--gold:#e8b84a;--cw:80px;--ch:114px;--gap:6px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:radial-gradient(120% 80% at 50% 30%,#165440,var(--felt) 55%,var(--felt2));color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header,#board,nav{width:100%;max-width:1040px;margin-inline:auto}
+header{display:flex;align-items:center;gap:8px;padding:10px 16px 4px}
+h1{font:400 30px/1.05 "Abril Fatface",serif;margin:0;letter-spacing:.5px;flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ib{background:rgba(255,255,255,.1);border:0;border-radius:22px;min-width:44px;height:44px;padding:0 14px;font-weight:700;font-size:15px;flex:none}
+#backBtn{font-size:26px;line-height:1;padding:0 0 3px}
+</style>
+<header>
+  <button class="ib" id="backBtn" hidden aria-label="Tillbaka">&#8249;</button>
+  <h1 id="title">Patienser</h1>
+  <button class="ib" id="langBtn" aria-label="Byt språk">EN</button>
+  <button class="ib" id="rulesBtn" data-t="rulesB" hidden>Regler</button>
+</header>
+
+<style>
+#board{flex:1;position:relative;min-height:0;display:flex;flex-direction:column;padding:8px 16px 0}
+#board.game{touch-action:none}
+#board.home{overflow-y:auto;touch-action:pan-y}
+.slot{width:var(--cw);height:var(--ch);border-radius:calc(var(--cw)*.09);position:relative;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.16)}
+.slot.deck{background:repeating-linear-gradient(45deg,#a3172a 0 6px,#8a1022 6px 12px);box-shadow:inset 0 0 0 4px var(--card),0 3px 8px rgba(0,0,0,.35)}
+.slot small{position:absolute;left:-20px;right:-20px;bottom:-21px;text-align:center;font-size:13px;color:var(--dim);font-weight:700;white-space:nowrap}
+.slot i.ph{position:absolute;inset:0;display:grid;place-items:center;font:400 calc(var(--cw)*.42)/1 "Abril Fatface",serif;color:rgba(255,255,255,.22);font-style:normal}
+.info{flex:1;font-size:14px;color:var(--dim);line-height:1.35}
+.info strong{display:block;color:var(--ink);font-size:22px;font-weight:900}
+.col{position:relative;height:100%;border-radius:calc(var(--cw)*.09)}
+.col::before{content:"";position:absolute;left:0;right:0;top:0;height:var(--ch);border-radius:inherit;box-shadow:inset 0 0 0 2px rgba(255,255,255,.14)}
+.card{position:absolute;left:0;width:var(--cw);height:var(--ch);background:var(--card);color:var(--cink);border-radius:calc(var(--cw)*.09);box-shadow:0 1px 0 rgba(0,0,0,.15),0 3px 8px rgba(0,0,0,.28);transition:top .2s,left .2s,box-shadow .2s,transform .2s}
+.card.r{color:var(--red)}
+.card b{position:absolute;top:calc(var(--cw)*.05);left:calc(var(--cw)*.07);font-weight:900;font-size:calc(var(--cw)*.27);line-height:1;display:flex;align-items:baseline;gap:1px;letter-spacing:-1px}
+.card b i{font-style:normal;font-size:.85em}
+.card span{position:absolute;inset:28% 0 0;display:grid;place-items:center;font-size:calc(var(--cw)*.56);line-height:1}
+.card em{position:absolute;inset:auto 6px 4px auto;font-style:normal;font-weight:900;font-size:calc(var(--cw)*.2);transform:rotate(180deg)}
+.card.f span{font:400 calc(var(--cw)*.5)/1 "Abril Fatface",serif}
+.card.back{background:repeating-linear-gradient(45deg,#a3172a 0 5px,#8a1022 5px 10px);box-shadow:inset 0 0 0 calc(var(--cw)*.05) var(--card),0 2px 5px rgba(0,0,0,.3)}
+.card.sel{box-shadow:0 0 0 3px var(--gold),0 6px 14px rgba(0,0,0,.4);transform:translateY(-6px)}
+.card.cov{filter:brightness(.9)}
+[data-k]{cursor:pointer}
+@media (hover:hover){
+#board.game .card[data-k]:not(.cov):not(.drag):not(.sel):hover,.htab .card[data-k]:not(.drag):hover~.card,#board.game .col[data-k]:hover .card:last-child{transform:translateY(-4px);box-shadow:0 0 0 2px rgba(232,184,74,.7),0 10px 18px rgba(0,0,0,.35)}
+#board.game .card.cov[data-k]:hover{filter:brightness(.96)}
+.slot[data-k]{transition:transform .2s,box-shadow .2s}
+.slot.deck[data-k]:hover,.slot[data-k]:hover>.card.back{transform:translateY(-3px) rotate(-1.5deg)}
+.slot[data-k]:not(.deck):hover{box-shadow:inset 0 0 0 2px rgba(232,184,74,.6)}
+[data-drop].col:hover::before,.slot[data-drop]:hover{box-shadow:inset 0 0 0 2px rgba(255,255,255,.3)}
+.tile{transition:transform .2s,background .2s}.tile:hover{transform:translateY(-3px);background:rgba(255,255,255,.13)}
+.tile::after{transition:transform .2s}.tile:hover::after{transform:translateX(4px)}
+.fan .card{transition:transform .35s cubic-bezier(.3,1.4,.5,1)}
+.fan:hover .card:nth-child(1){transform:rotate(-36deg) translateY(-6px)}.fan:hover .card:nth-child(2){transform:rotate(-12deg) translateY(-10px)}.fan:hover .card:nth-child(3){transform:rotate(12deg) translateY(-10px)}.fan:hover .card:nth-child(4){transform:rotate(36deg) translateY(-6px)}
+.ib,nav button{transition:transform .15s,background .2s}.ib:hover,nav button:not(:disabled):hover{transform:translateY(-2px);background:rgba(255,255,255,.18)}
+nav #newBtn:hover{background:#f2c862}
+.sheet button.go{transition:transform .15s,background .2s}.sheet button.go:hover{transform:translateY(-2px);background:#165440}
+.seg button:not([aria-pressed=true]):hover{background:rgba(0,0,0,.06)}
+}
+.card.drag{z-index:100;transition:none;box-shadow:0 12px 24px rgba(0,0,0,.45)}
+.new{animation:in .28s ease-out both}
+@keyframes in{from{transform:translateY(-40px) scale(.9);opacity:0}}
+.shake{animation:sh .3s}
+@keyframes sh{25%{transform:translateX(-5px)}75%{transform:translateX(5px)}}
+
+.itop,.prow{display:flex;align-items:center;gap:12px;padding-bottom:26px}
+.icols{flex:1;display:grid;grid-template-columns:repeat(4,var(--cw));justify-content:space-between;column-gap:12px;min-height:0;padding-bottom:8px}
+.g-idioten .card b{font-size:calc(var(--cw)*.24)}
+
+.hrow,.htab{display:grid;grid-template-columns:repeat(7,var(--cw));gap:var(--gap);justify-content:center}
+.hrow .wide{grid-column:span 2;width:auto;box-shadow:none}
+.htab{flex:1;margin-top:14px;min-height:0;padding-bottom:8px}
+.g-harpan .card b,.g-pyramid .card b{font-size:calc(var(--cw)*.34)}
+.g-harpan .card em,.g-pyramid .card em{display:none}
+.g-harpan .card span,.g-pyramid .card span{inset:36% 0 0;font-size:calc(var(--cw)*.55)}
+.g-harpan .card.f span,.g-pyramid .card.f span{font-size:calc(var(--cw)*.5)}
+
+.pyr{position:relative;flex:none;margin-bottom:20px}
+.prow{justify-content:center}
+.prow .info{flex:0 1 auto}
+</style>
+<main id="board"></main>
+
+<style>
+.hero{position:relative;height:min(42dvh,300px);flex:none;display:grid;place-items:center}
+.fan{position:relative;width:calc(var(--cw)*2.6);height:var(--ch);margin-top:20px}
+.fan .card{left:calc(50% - var(--cw)/2);transform-origin:50% 120%}
+.fan .card:nth-child(1){transform:rotate(-27deg)}.fan .card:nth-child(2){transform:rotate(-9deg)}.fan .card:nth-child(3){transform:rotate(9deg)}.fan .card:nth-child(4){transform:rotate(27deg)}
+.list{display:grid;gap:12px;max-width:560px;width:100%;margin:0 auto;padding-bottom:24px}
+.tile{display:grid;grid-template-columns:1fr auto;gap:2px 12px;text-align:left;background:rgba(255,255,255,.08);border:0;border-radius:18px;padding:16px 18px;min-height:44px}
+.tile:active{background:rgba(255,255,255,.15)}
+.tn{font:400 26px/1.1 "Abril Fatface",serif}
+.td{grid-column:1;color:var(--dim);font-size:15px}
+.ts{grid-column:1;font-size:13px;font-weight:700;color:var(--gold);margin-top:4px}
+.tile::after{content:"\203A";grid-column:2;grid-row:1/4;align-self:center;font-size:32px;color:var(--dim)}
+</style>
+
+<style>
+nav{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;padding:8px 16px 12px}
+nav button{height:50px;border:0;border-radius:14px;background:rgba(255,255,255,.1);font-weight:700;font-size:16px}
+nav button:active{background:rgba(255,255,255,.2)}
+nav #newBtn{background:var(--gold);color:#2a1d00}
+nav button:disabled{opacity:.4}
+</style>
+<nav id="nav" hidden>
+  <button id="undoBtn" data-t="undo">Ångra</button>
+  <button id="newBtn" data-t="new">Ny omgång</button>
+</nav>
+
+<style>
+.sheet{position:fixed;inset:0;background:rgba(0,0,0,.55);display:none;align-items:flex-end;justify-content:center;z-index:9}
+.sheet.on{display:flex}
+.sheet>div{background:#fbf8ef;color:#1b1d22;width:100%;max-width:520px;border-radius:22px 22px 0 0;padding:22px 22px calc(22px + env(safe-area-inset-bottom));max-height:85dvh;overflow:auto;animation:up .25s ease-out}
+@keyframes up{from{transform:translateY(40px);opacity:0}}
+.sheet h2{font:400 30px/1.05 "Abril Fatface",serif;margin:0 0 12px}
+.sheet ol{padding-left:20px;margin:0 0 12px}.sheet li{margin-bottom:6px}
+.sheet p{margin:0 0 12px}
+.sheet .row{display:grid;grid-template-columns:repeat(auto-fit,minmax(0,1fr));gap:8px;margin:16px 0;text-align:center}
+.sheet .row div{background:#efe9da;border-radius:12px;padding:10px 4px;font-size:13px}
+.sheet .row strong{display:block;font-size:24px;font-weight:900}
+.sheet button.go{width:100%;height:52px;border:0;border-radius:14px;background:#0f3b2c;color:#fff;font-weight:700;font-size:17px}
+.sheet .link{background:none;border:0;min-height:44px;color:#555;font-weight:700;display:block;margin:8px auto 0}
+.seg{display:grid;grid-template-columns:1fr 1fr;background:#efe9da;border-radius:12px;padding:4px;gap:4px;margin:4px 0 8px}
+.seg button{border:0;background:none;border-radius:9px;height:44px;font-weight:700;color:#444}
+.seg button[aria-pressed=true]{background:#0f3b2c;color:#fff}
+.sheet .lbl{font-size:13px;font-weight:700;color:#555;margin:14px 0 0}
+</style>
+<div class="sheet" id="rules"><div>
+  <h2 data-t="how">Så spelar du</h2>
+  <ol id="rulesList"></ol>
+  <div id="drawBox" hidden><p class="lbl" data-t="drawL">Kort per drag från leken</p><div class="seg"><button id="d1" data-t="draw1">Dra 1 kort</button><button id="d3" data-t="draw3">Dra 3 kort</button></div></div>
+  <div class="row" id="rStats"></div>
+  <button class="go" data-close data-t="play">Spela</button>
+</div></div>
+
+<div class="sheet" id="confirm"><div>
+  <h2 data-t="sureT">Är du säker?</h2>
+  <p data-t="sureP">Din pågående omgång kommer att tas bort och räknas som förlorad.</p>
+  <button class="go" id="yesBtn" data-t="sureYes">Ja, starta ny omgång</button>
+  <button class="link" data-close data-t="cancel">Avbryt</button>
+</div></div>
+
+<style>#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:20}</style>
+<canvas id="fx"></canvas>
+
+<div class="sheet" id="end"><div>
+  <h2 id="endT"></h2>
+  <p id="endP"></p>
+  <div class="row" id="eStats"></div>
+  <button class="go" id="againBtn" data-t="new">Ny omgång</button>
+  <button class="link" data-close data-t="view">Titta på bordet</button>
+</div></div>
+
+<script>
+{
+const $=id=>document.getElementById(id),board=$('board');
+const SU=['s','h','d','c'],SY={s:'♠︎',h:'♥︎',d:'♦︎',c:'♣︎'};
+const RL=r=>({1:'A',11:'J',12:'Q',13:'K',14:'A'})[r]||String(r);
+const isRed=c=>c.s==='h'||c.s==='d';
+const KEY={idioten:'idioten-game',harpan:'harpan-game',pyramid:'pyramid-game'};
+const HASH={idioten:'idioten',harpan:'harpan',pyramiden:'pyramid'};
+const ORDER=['idioten','harpan','pyramid'];
+
+const T={sv:{appT:'Patienser',back:'Tillbaka',rulesB:'Regler',undo:'Ångra',new:'Ny omgång',how:'Så spelar du',play:'Spela',
+played:'spelade',won:'vunna',best:'bästa (kort kvar)',view:'Titta på bordet',langA:'Byt språk',other:'EN',
+sureT:'Är du säker?',sureP:'Din pågående omgång kommer att tas bort och räknas som förlorad.',sureYes:'Ja, starta ny omgång',cancel:'Avbryt',
+drawL:'Kort per drag från leken',draw1:'Dra 1 kort',draw3:'Dra 3 kort',
+names:{idioten:'Idioten',harpan:'Harpan',pyramid:'Pyramiden'},
+descs:{idioten:'Släng kort tills bara de fyra essen är kvar.',harpan:'Den klassiska patiensen. Bygg upp alla färger från ess till kung.',pyramid:'Para ihop kort som blir 13 och riv hela pyramiden.'},
+stat:(w,p)=>p?`${w} vunna av ${p}`:'Inte spelad än',going:' · pågående omgång',
+winT:'Grattis, du gick ut!',winP:{idioten:'Bara de fyra essen ligger kvar. Snyggt spelat.',harpan:'Alla kort ligger i ordning. Snyggt spelat.',pyramid:'Hela pyramiden är borta. Snyggt spelat.'},
+loseT:'Det tog stopp',loseP:{idioten:n=>`${n-4} kort blev kvar utöver essen. Idioten går ut ungefär en gång av sju, så ge den ett försök till.`,pyramid:n=>`${n} kort blev kvar i pyramiden. Pyramiden går sällan ut, så ge den ett försök till.`},
+left:'kort kvar att få bort',deals:n=>n+' givar kvar',empty:'Slut',pleft:'kort kvar i pyramiden',pass:a=>`Varv ${a} av 3`,stockN:n=>n+' kort',
+rules:{
+idioten:['Fyra kort läggs ut, ett i varje hög.','Titta på de fyra översta korten. Ett kort får slängas om ett annat översta kort i samma färg (♠ ♥ ♦ ♣) är högre. Tappa på högen för att slänga. Ligger tre eller fyra i samma färg överst får alla utom det högsta slängas, ett i taget. Exempel: med 3♥, 7♥ och K♥ överst får både 3♥ och 7♥ slängas. Ess är högst och kan aldrig slängas.','Är en hög tom får du flytta dit det översta kortet från en annan hög. Tappa på den högen du vill flytta från.','När du inte kommer längre: tappa på leken för att lägga fyra nya kort, ett på varje hög.','Du vinner när bara de fyra essen ligger kvar.'],
+harpan:['Målet är att flytta alla kort till de fyra högarna uppe till höger, en hög per färg, från ess till kung.','I de sju raderna bygger du nedåt i omväxlande röd och svart, till exempel svart 7 på röd 8. Du kan flytta flera kort på en gång om de ligger i ordning.','Bara en kung, eller en rad som börjar med kung, får läggas på en tom plats.','Tappa på leken uppe till vänster för att vända upp kort. När leken är slut tappar du igen för att börja om från början.','Tappa på ett kort så flyttas det dit det passar, eller dra det dit du vill. När alla kort är uppvända och leken är slut läggs resten upp automatiskt.'],
+pyramid:['Målet är att ta bort hela pyramiden.','Ta bort två kort som tillsammans blir 13. A är 1, J är 11, Q är 12. En K är 13 och tas bort ensam.','Bara kort som inte täcks av något annat kort får användas.','Tappa på ett kort och sedan på ett till för att para ihop dem. Tappa på en K för att ta bort den.','Tappa på leken för att vända upp ett kort i taget. Det översta vända kortet kan paras ihop med ett kort i pyramiden.','Du får gå igenom leken tre gånger.']}},
+en:{appT:'Solitaire',back:'Back',rulesB:'Rules',undo:'Undo',new:'New game',how:'How to play',play:'Play',
+played:'played',won:'won',best:'best (cards left)',view:'View the table',langA:'Change language',other:'SV',
+sureT:'Are you sure?',sureP:'Your current game will be removed and counted as a loss.',sureYes:'Yes, start a new game',cancel:'Cancel',
+drawL:'Cards per draw from the deck',draw1:'Draw 1 card',draw3:'Draw 3 cards',
+names:{idioten:'Aces Up',harpan:'Klondike',pyramid:'Pyramid'},
+descs:{idioten:'Discard cards until only the four aces remain.',harpan:'The classic solitaire. Build every suit from ace to king.',pyramid:'Pair cards that add up to 13 and clear the whole pyramid.'},
+stat:(w,p)=>p?`${w} won of ${p}`:'Not played yet',going:' · game in progress',
+winT:'Congratulations, you won!',winP:{idioten:'Only the four aces are left. Well played.',harpan:'Every card is in order. Well played.',pyramid:'The whole pyramid is gone. Well played.'},
+loseT:'No more moves',loseP:{idioten:n=>`${n-4} cards were left besides the aces. Aces Up comes out roughly one time in seven, so give it another go.`,pyramid:n=>`${n} cards were left in the pyramid. Pyramid rarely comes out, so give it another go.`},
+left:'cards left to clear',deals:n=>n+(n===1?' deal left':' deals left'),empty:'Empty',pleft:'cards left in the pyramid',pass:a=>`Pass ${a} of 3`,stockN:n=>n+(n===1?' card':' cards'),
+rules:{
+idioten:['Four cards are dealt, one on each pile.','Look at the four top cards. A card may be discarded if another top card of the same suit (♠ ♥ ♦ ♣) is higher. Tap the pile to discard. If three or four top cards share a suit, all but the highest may be discarded, one at a time. Example: with 3♥, 7♥ and K♥ on top, both 3♥ and 7♥ can go. Aces are high and can never be discarded.','When a pile is empty you may move the top card of another pile into it. Tap the pile you want to move from.','When you are stuck: tap the deck to deal four new cards, one on each pile.','You win when only the four aces remain.'],
+harpan:['The goal is to move every card to the four piles at the top right, one pile per suit, from ace to king.','In the seven columns you build down in alternating red and black, for example a black 7 on a red 8. You can move several cards at once if they are in order.','Only a king, or a run starting with a king, may be placed in an empty space.','Tap the deck at the top left to turn up cards. When it runs out, tap again to start over.','Tap a card to move it where it fits, or drag it where you want it. When every card is face up and the deck is empty, the rest is played out automatically.'],
+pyramid:['The goal is to clear the whole pyramid.','Remove two cards that add up to 13. A is 1, J is 11, Q is 12. A K is 13 and is removed on its own.','Only cards not covered by another card can be used.','Tap one card and then another to pair them. Tap a K to remove it.','Tap the deck to turn up one card at a time. The top turned card can be paired with a card in the pyramid.','You may go through the deck three times.']}}};
+
+let st={lang:'sv',draw:1,games:{}};
+try{const o=JSON.parse(localStorage.getItem('idioten-st')||'{}');Object.assign(st,o);if(!st.games)st.games={};if(o.p!=null&&!st.games.idioten)st.games.idioten={p:o.p,w:o.w||0,b:o.b??null};for(const k of ['p','w','b','auto'])delete st[k]}catch(e){}
+if(!T[st.lang])st.lang='sv';
+const saveSt=()=>{try{localStorage.setItem('idioten-st',JSON.stringify(st))}catch(e){}};
+const gs=k=>st.games[k]||(st.games[k]={p:0,w:0,b:null});
+const t=()=>T[st.lang];
+
+let cur=null,G=null,hist=[],over=false,busy=false,sel=null;const fresh=new Set();
+
+function mkDeck(hi){const d=[];for(const s of SU)for(let r=1;r<14;r++){const v=hi&&r===1?14:r;d.push({s,r:v,id:s+v})}for(let i=d.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[d[i],d[j]]=[d[j],d[i]]}return d}
+function card(c,o={}){
+  const sty=`left:${o.x||0}px;top:${o.y||0}px`,k=o.k?` data-k="${o.k}"`:'',cl=o.cls||'';
+  if(c.d)return `<div class="card back${cl}"${k} style="${sty}"></div>`;
+  const l=RL(c.r),f=c.r>10&&c.r<14;
+  return `<div class="card${isRed(c)?' r':''}${f?' f':''}${cl}"${k} style="${sty}"><b>${l}<i>${SY[c.s]}</i></b><span>${f?l:SY[c.s]}</span><em>${l}</em></div>`;
+}
+function size(cw){board.style.setProperty('--cw',cw+'px');board.style.setProperty('--ch',cw*1.42+'px');return cw*1.42}
+function shake(k){let el=board.querySelector(`[data-k="${k}"]`);if(el&&el.classList.contains('col'))el=el.lastElementChild;if(!el)return;el.classList.remove('shake');void el.offsetWidth;el.classList.add('shake')}
+function act(fn){if(over||busy)return;hist.push(JSON.stringify(G));if(hist.length>300)hist.shift();sel=null;fn();render();checkEnd();GM[cur].after&&GM[cur].after()}
+
+const GM={};
+
+GM.idioten={
+  init(){const g={deck:mkDeck(true),piles:[[],[],[],[]],gone:[]};this.deal(g);return g},
+  deal(g){for(const p of g.piles){const c=g.deck.pop();p.push(c);fresh.add(c.id)}},
+  left(){return G.piles.reduce((a,p)=>a+p.length,0)+G.deck.length},
+  top(i){return G.piles[i][G.piles[i].length-1]},
+  canDis(i){const c=this.top(i);return !!c&&G.piles.some((p,j)=>j!==i&&p.length&&this.top(j).s===c.s&&this.top(j).r>c.r)},
+  canMove(){return G.piles.some(p=>!p.length)&&G.piles.some(p=>p.length>1)},
+  tap(k){
+    if(k==='deck'){if(!G.deck.length)return shake(k);return act(()=>this.deal(G))}
+    const i=+k.slice(1),p=G.piles[i];if(!p.length)return;
+    if(this.canDis(i))return act(()=>G.gone.push(p.pop()));
+    const e=G.piles.findIndex(q=>!q.length);
+    if(e>=0&&p.length>1)return act(()=>{const c=p.pop();G.piles[e].push(c);fresh.add(c.id)});
+    shake(k);
+  },
+  check(){if(G.deck.length)return null;const n=this.left();if(n===4)return{win:true,n};if(!G.piles.some((_,i)=>this.canDis(i))&&!this.canMove())return{win:false,n};return null},
+  render(){
+    const W=board.clientWidth-32,H=board.clientHeight,ch=size(Math.max(40,Math.min((W-36)/4,W>700?140:104,(H-60)/(1.42*2.6))));
+    const g=G.gone[G.gone.length-1];
+    board.innerHTML=`<div class="itop"><div class="slot${G.deck.length?' deck':''}" data-k="deck"><small>${G.deck.length?t().deals(G.deck.length/4):t().empty}</small></div><div class="slot">${g?card(g,{cls:' cov'}):''}</div><div class="info"><strong>${this.left()-4}</strong>${t().left}</div></div><div class="icols">${[0,1,2,3].map(i=>`<div class="col" data-k="p${i}"></div>`).join('')}</div>`;
+    board.querySelectorAll('.col').forEach((col,i)=>{const p=G.piles[i],n=p.length,off=n>1?Math.min(ch*.26,Math.max(0,col.clientHeight-ch)/(n-1)):0;col.innerHTML=p.map((c,j)=>card(c,{y:j*off,cls:fresh.has(c.id)?' new':''})).join('')});
+    fresh.clear();
+  }
+};
+
+GM.harpan={
+  init(){const d=mkDeck(false),tab=[[],[],[],[],[],[],[]];for(let c=0;c<7;c++)for(let k=0;k<=c;k++){const x=d.pop();x.d=k<c;tab[c].push(x)}d.forEach(x=>x.d=true);return{stock:d,waste:[],found:[[],[],[],[]],tab}},
+  pk(k){const[c,i]=k.slice(1).split(':').map(Number);return[c,i]},
+  get(k){
+    if(k==='w')return G.waste.length?[G.waste[G.waste.length-1]]:null;
+    if(k[0]==='f'){const f=G.found[+k[1]];return f.length?[f[f.length-1]]:null}
+    if(k[0]==='t'){const[c,i]=this.pk(k),x=G.tab[c][i];return x&&!x.d?G.tab[c].slice(i):null}
+    return null;
+  },
+  rm(k){if(k==='w')G.waste.pop();else if(k[0]==='f')G.found[+k[1]].pop();else{const[c,i]=this.pk(k);G.tab[c].splice(i)}},
+  okF(x,i){const f=G.found[i],tp=f[f.length-1];return tp?tp.s===x.s&&x.r===tp.r+1:x.r===1},
+  okT(x,c){const col=G.tab[c],tp=col[col.length-1];return tp?!tp.d&&isRed(tp)!==isRed(x)&&x.r===tp.r-1:x.r===13},
+  flip(){for(const col of G.tab){const x=col[col.length-1];if(x&&x.d)x.d=false}},
+  tryMove(k,dest){
+    if(over||busy)return false;const cs=this.get(k);if(!cs)return false;const di=+dest.slice(1);
+    if(dest[0]==='f'){if(cs.length!==1||k===dest||!this.okF(cs[0],di))return false}
+    else{if(k[0]==='t'&&this.pk(k)[0]===di)return false;if(!this.okT(cs[0],di))return false}
+    act(()=>{this.rm(k);(dest[0]==='f'?G.found[di]:G.tab[di]).push(...cs);this.flip()});return true;
+  },
+  tap(k){
+    if(k==='s'){
+      if(G.stock.length)return act(()=>{for(let n=0;n<st.draw&&G.stock.length;n++){const x=G.stock.pop();x.d=false;G.waste.push(x)}});
+      if(G.waste.length)return act(()=>{G.stock=G.waste.reverse();G.stock.forEach(x=>x.d=true);G.waste=[]});
+      return;
+    }
+    const cs=this.get(k);if(!cs)return shake(k);
+    if(cs.length===1&&k[0]!=='f')for(let i=0;i<4;i++)if(this.okF(cs[0],i))return this.tryMove(k,'f'+i);
+    const kingTop=k[0]==='t'&&this.pk(k)[1]===0;
+    const order=[0,1,2,3,4,5,6].filter(c=>G.tab[c].length).concat(kingTop?[]:[0,1,2,3,4,5,6].filter(c=>!G.tab[c].length));
+    for(const c of order)if(this.tryMove(k,'t'+c))return;
+    shake(k);
+  },
+  dragEls(k){
+    if(!this.get(k))return null;
+    if(k[0]==='t'){const[c,i]=this.pk(k);return[...board.querySelectorAll(`[data-drop="t${c}"] .card`)].slice(i)}
+    const el=board.querySelector(`[data-k="${k}"]`);return el?[el]:null;
+  },
+  check(){return G.found.every(f=>f.length===13)?{win:true}:null},
+  after(){
+    if(busy||over||G.stock.length||G.waste.length||G.tab.some(c=>c.some(x=>x.d))||G.tab.every(c=>!c.length))return;
+    busy=true;hist.push(JSON.stringify(G));
+    const step=()=>{let b=null;
+      G.tab.forEach((col,c)=>{const x=col[col.length-1];if(!x)return;const fi=G.found.findIndex((_,i)=>this.okF(x,i));if(fi>=0&&(!b||x.r<b.x.r))b={c,fi,x}});
+      if(b){G.found[b.fi].push(G.tab[b.c].pop());render();setTimeout(step,90)}else{busy=false;render();checkEnd()}};
+    setTimeout(step,200);
+  },
+  render(){
+    const W=board.clientWidth-32,gap=Math.max(3,Math.min(8,W*.012)),cw=Math.max(30,Math.min((W-6*gap)/7,W>700?120:90,(board.clientHeight-30)/(1.42*3.2))),ch=size(cw);
+    board.style.setProperty('--gap',gap+'px');
+    const wn=st.draw===3?3:1,ws=G.waste.slice(-wn);
+    const waste=ws.map((x,i)=>card(x,{x:i*cw*.3,k:i===ws.length-1?'w':''})).join('');
+    const fnd=G.found.map((f,i)=>`<div class="slot" data-drop="f${i}">${f.length?card(f[f.length-1],{k:'f'+i}):'<i class="ph">A</i>'}</div>`).join('');
+    board.innerHTML=`<div class="hrow"><div class="slot" data-k="s">${G.stock.length?card({d:1}):'<i class="ph">&#8635;</i>'}</div><div class="slot wide">${waste}</div>${fnd}</div><div class="htab">${G.tab.map((_,c)=>`<div class="col" data-drop="t${c}"></div>`).join('')}</div>`;
+    board.querySelectorAll('.htab .col').forEach((col,c)=>{
+      const p=G.tab[c],od=ch*.13,ou=ch*.3;let sum=0;for(let i=0;i<p.length-1;i++)sum+=p[i].d?od:ou;
+      const f=sum>0?Math.min(1,Math.max(0,col.clientHeight-ch)/sum):1;let y=0;
+      col.innerHTML=p.map((x,i)=>{const h=card(x,{y,k:x.d?'':`t${c}:${i}`});y+=(x.d?od:ou)*f;return h}).join('');
+    });
+  }
+};
+
+GM.pyramid={
+  init(){const d=mkDeck(false);return{pyr:d.splice(0,28),stock:d,waste:[],pass:0}},
+  rc(i){let r=0;while((r+1)*(r+2)/2<=i)r++;return[r,i-r*(r+1)/2]},
+  free(i){const[r,j]=this.rc(i);if(r===6)return true;const a=(r+1)*(r+2)/2+j;return !G.pyr[a]&&!G.pyr[a+1]},
+  get(k){if(k==='w')return G.waste[G.waste.length-1]||null;if(k[0]==='p'){const i=+k.slice(1);return G.pyr[i]&&this.free(i)?G.pyr[i]:null}return null},
+  rm(k){if(k==='w')G.waste.pop();else G.pyr[+k.slice(1)]=null},
+  tap(k){
+    if(k==='s'){sel=null;
+      if(G.stock.length)return act(()=>G.waste.push(G.stock.pop()));
+      if(G.waste.length&&G.pass<2)return act(()=>{G.stock=G.waste.reverse();G.waste=[];G.pass++});
+      return shake(k);
+    }
+    const c=this.get(k);if(!c)return shake(k);
+    if(c.r===13)return act(()=>this.rm(k));
+    if(sel&&sel!==k){const s=this.get(sel);if(s&&s.r+c.r===13){const a=sel;return act(()=>{this.rm(a);this.rm(k)})}}
+    sel=sel===k?null:k;render();
+  },
+  check(){
+    const n=G.pyr.filter(Boolean).length;if(!n)return{win:true,n:0};
+    if(G.stock.length||(G.waste.length&&G.pass<2))return null;
+    const av=G.pyr.filter((c,i)=>c&&this.free(i));if(G.waste.length)av.push(G.waste[G.waste.length-1]);
+    if(av.some(c=>c.r===13))return null;
+    for(let i=0;i<av.length;i++)for(let j=i+1;j<av.length;j++)if(av[i].r+av[j].r===13)return null;
+    return{win:false,n};
+  },
+  render(){
+    const W=board.clientWidth-32,H=board.clientHeight,gap=4,step=.5;
+    const cw=Math.max(30,Math.min((W-6*gap)/7,W>700?120:84,(H-90)/(1.42*(2+6*step)))),ch=size(cw);
+    const pw=7*cw+6*gap,x0=(W-pw)/2;let h='';
+    for(let r=0;r<7;r++)for(let j=0;j<=r;j++){const i=r*(r+1)/2+j,c=G.pyr[i];if(!c)continue;const fr=this.free(i);
+      h+=card(c,{x:x0+(6-r)*(cw+gap)/2+j*(cw+gap),y:r*ch*step,k:'p'+i,cls:(sel==='p'+i?' sel':'')+(fr?'':' cov')})}
+    const w=G.waste[G.waste.length-1];
+    board.innerHTML=`<div class="pyr" style="height:${ch*(1+6*step)+8}px">${h}</div><div class="prow"><div class="slot${G.stock.length?' deck':''}" data-k="s"><small>${G.stock.length?t().stockN(G.stock.length):(G.pass<2&&G.waste.length?'↻':t().empty)}</small></div><div class="slot">${w?card(w,{k:'w',cls:sel==='w'?' sel':''}):''}</div><div class="info"><strong>${G.pyr.filter(Boolean).length}</strong>${t().pleft}<br>${t().pass(G.pass+1)}</div></div>`;
+  }
+};
+
+function save(){if(!cur)return;try{localStorage.setItem(KEY[cur],JSON.stringify(Object.assign({},G,{over})))}catch(e){}}
+function hasSaved(k){try{const s=JSON.parse(localStorage.getItem(KEY[k]));return !!(s&&!s.over)}catch(e){return false}}
+function render(){
+  if(!cur)return home();
+  board.className='game g-'+cur;GM[cur].render();
+  $('undoBtn').disabled=!hist.length;save();
+}
+function checkEnd(){const r=GM[cur].check();if(r)finish(r)}
+function finish(r){
+  over=true;const s=gs(cur);s.p++;if(r.win)s.w++;if(r.n!=null&&(s.b==null||r.n<s.b))s.b=r.n;saveSt();save();
+  $('endT').textContent=r.win?t().winT:t().loseT;
+  $('endP').textContent=r.win?t().winP[cur]:t().loseP[cur](r.n);
+  stats('eStats');
+  if(r.win)confetti();
+  setTimeout(()=>show('end'),r.win?1400:450);
+}
+function stats(id){
+  const s=gs(cur),cells=[[s.p,t().played],[s.w,t().won]];if(cur!=='harpan')cells.push([s.b==null?'–':s.b,t().best]);
+  $(id).innerHTML=cells.map(([v,l])=>`<div><strong>${v}</strong>${l}</div>`).join('');
+}
+function newGame(){G=GM[cur].init();hist=[];over=false;sel=null;busy=false;hide('end');hide('confirm');render()}
+function undo(){if(!hist.length||busy)return;G=JSON.parse(hist.pop());over=false;sel=null;hide('end');render()}
+
+function open(k){
+  cur=k;hist=[];sel=null;busy=false;over=false;
+  $('backBtn').hidden=false;$('rulesBtn').hidden=false;$('nav').hidden=false;$('title').textContent=t().names[k];
+  let s=null;try{s=JSON.parse(localStorage.getItem(KEY[k]))}catch(e){}
+  if(s&&!s.over){delete s.over;G=s;board.className='game g-'+k;requestAnimationFrame(render)}else{G=GM[k].init();board.className='game g-'+k;requestAnimationFrame(render)}
+  if(!gs(k).p&&!(s&&!s.over))showRules();
+}
+function home(){
+  cur=null;G=null;['backBtn','rulesBtn','nav'].forEach(i=>$(i).hidden=true);$('title').textContent=t().appT;
+  board.className='home';board.style.setProperty('--cw','86px');board.style.setProperty('--ch','122px');
+  const fan=[{s:'s',r:1},{s:'h',r:13},{s:'d',r:12},{s:'c',r:11}].map(c=>card(c)).join('');
+  board.innerHTML=`<div class="hero"><div class="fan">${fan}</div></div><div class="list">${ORDER.map(k=>{const s=gs(k);return `<button class="tile" data-g="${k}"><span class="tn">${t().names[k]}</span><span class="td">${t().descs[k]}</span><span class="ts">${t().stat(s.w,s.p)}${hasSaved(k)?t().going:''}</span></button>`}).join('')}</div>`;
+}
+function route(){hideAll();const k=HASH[location.hash.slice(1)];if(k)open(k);else home()}
+const gotoHash=k=>{location.hash=Object.keys(HASH).find(h=>HASH[h]===k)};
+
+function show(id){$(id).classList.add('on')}
+function hide(id){$(id).classList.remove('on')}
+function hideAll(){document.querySelectorAll('.sheet').forEach(s=>s.classList.remove('on'))}
+function showRules(){
+  $('rulesList').innerHTML=t().rules[cur].map(r=>`<li>${r}</li>`).join('');
+  $('drawBox').hidden=cur!=='harpan';$('d1').setAttribute('aria-pressed',st.draw===1);$('d3').setAttribute('aria-pressed',st.draw===3);
+  stats('rStats');show('rules');
+}
+function applyLang(){
+  document.documentElement.lang=st.lang;
+  document.querySelectorAll('[data-t]').forEach(e=>e.textContent=t()[e.dataset.t]);
+  $('langBtn').textContent=t().other;$('langBtn').setAttribute('aria-label',t().langA);$('backBtn').setAttribute('aria-label',t().back);
+  $('title').textContent=cur?t().names[cur]:t().appT;
+  if($('rules').classList.contains('on'))showRules();
+  render();
+}
+
+function confetti(){
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;
+  const cv=$('fx'),x=cv.getContext('2d'),d=devicePixelRatio||1,W=innerWidth,H=innerHeight;
+  cv.width=W*d;cv.height=H*d;x.setTransform(d,0,0,d,0,0);
+  const C=['#e8b84a','#c8202f','#fffdf7','#7fe0ff','#ff7ab6','#5be37d'],P=[];
+  const mk=(px,py,vx,vy,i)=>({x:px,y:py,vx,vy,w:6+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.4,c:C[i%C.length],s:Math.random()<.3});
+  for(let i=0;i<220;i++){const l=i%2===0;P.push(mk(l?-10:W+10,H*.75,(l?1:-1)*(4+Math.random()*7),-(9+Math.random()*10),i))}
+  for(let i=0;i<80;i++)P.push(mk(Math.random()*W,-20-Math.random()*H*.6,(Math.random()-.5)*2,2+Math.random()*2,i));
+  const t0=performance.now();
+  (function f(now){const el=now-t0;x.clearRect(0,0,W,H);
+    for(const p of P){p.vy=Math.min(p.vy+.25,5);p.vx*=.99;p.x+=p.vx+Math.sin((el+p.r*100)/300);p.y+=p.vy;p.r+=p.vr;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.globalAlpha=Math.max(0,Math.min(1,(6000-el)/1000));
+      if(p.s){x.beginPath();x.arc(0,0,p.w/2,0,7);x.fill()}else x.fillRect(-p.w/2,-p.h/2,p.w,p.h*Math.abs(Math.cos(p.r)));x.restore()}
+    if(el<6000)requestAnimationFrame(f);else x.clearRect(0,0,W,H)})(t0);
+}
+
+let pd=null;
+board.addEventListener('pointerdown',e=>{if(!cur)return;const el=e.target.closest('[data-k]');if(!el||!el.dataset.k)return;pd={k:el.dataset.k,x:e.clientX,y:e.clientY,id:e.pointerId,drag:false,cancel:false}});
+board.addEventListener('pointermove',e=>{
+  if(!pd||pd.cancel)return;const dx=e.clientX-pd.x,dy=e.clientY-pd.y;
+  if(!pd.drag){if(Math.hypot(dx,dy)<8)return;const g=GM[cur],els=!over&&!busy&&g.dragEls?g.dragEls(pd.k):null;if(!els){pd.cancel=true;return}
+    pd.drag=true;pd.els=els;try{board.setPointerCapture(pd.id)}catch(_){}els.forEach(x=>x.classList.add('drag'))}
+  pd.els.forEach(x=>x.style.transform=`translate(${dx}px,${dy}px)`);
+});
+board.addEventListener('pointerup',e=>{
+  if(!pd)return;const p=pd;pd=null;if(p.cancel)return;
+  if(p.drag){p.els.forEach(x=>x.style.visibility='hidden');const tg=document.elementFromPoint(e.clientX,e.clientY);const d=tg&&tg.closest('[data-drop]');if(!d||!GM[cur].tryMove(p.k,d.dataset.drop))render();return}
+  if(over||busy)return;GM[cur].tap(p.k);
+});
+board.addEventListener('pointercancel',()=>{if(pd&&pd.drag)render();pd=null});
+board.addEventListener('click',e=>{const g=e.target.closest('[data-g]');if(g)gotoHash(g.dataset.g)});
+
+$('backBtn').addEventListener('click',()=>{location.hash=''});
+$('undoBtn').addEventListener('click',undo);
+$('newBtn').addEventListener('click',()=>{if(!over&&hist.length)show('confirm');else newGame()});
+$('yesBtn').addEventListener('click',()=>{gs(cur).p++;saveSt();newGame()});
+$('againBtn').addEventListener('click',newGame);
+$('rulesBtn').addEventListener('click',showRules);
+$('langBtn').addEventListener('click',()=>{st.lang=st.lang==='sv'?'en':'sv';saveSt();applyLang()});
+$('d1').addEventListener('click',()=>{st.draw=1;saveSt();showRules();render()});
+$('d3').addEventListener('click',()=>{st.draw=3;saveSt();showRules();render()});
+document.querySelectorAll('.sheet').forEach(s=>s.addEventListener('click',e=>{if(e.target===s||e.target.hasAttribute('data-close'))hide(s.id)}));
+addEventListener('resize',()=>{if(cur)render()});
+addEventListener('hashchange',route);
+addEventListener('keydown',e=>{
+  if(e.key==='Escape'){hideAll();return}
+  if(!cur||document.querySelector('.sheet.on'))return;
+  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'){e.preventDefault();undo();return}
+  if(e.key===' '&&!e.repeat&&!busy&&!over){e.preventDefault();GM[cur].tap(cur==='idioten'?'deck':'s')}
+});
+
+applyLang();route();
+}
+</script>
+</body>
+</html>
