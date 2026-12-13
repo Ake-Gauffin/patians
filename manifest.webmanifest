@@ -1,0 +1,21 @@
+{
+  "name": "Patiansen",
+  "short_name": "Patiansen",
+  "description": "Idioten, Harpan och Pyramiden – patienser för mobil och dator.",
+  "lang": "sv",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#0f3b2c",
+  "theme_color": "#0f3b2c",
+  "icons": [
+    { "src": "icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ],
+  "shortcuts": [
+    { "name": "Idioten", "url": "./#idioten", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Harpan", "url": "./#harpan", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] },
+    { "name": "Pyramiden", "url": "./#pyramiden", "icons": [{ "src": "icon-192.png", "sizes": "192x192" }] }
+  ]
+}

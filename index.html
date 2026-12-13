@@ -3,9 +3,16 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
-<title>Patienser</title>
+<title>Patiansen</title>
 <meta name="claude:search" content="Tre patienser att spela i mobilen: Idioten (Aces Up), Harpan (Klondike) och Pyramiden. Man tappar eller drar kort på ett grönt filtbord, med ångra, regler, statistik, konfetti vid vinst och val mellan svenska och engelska.">
 <meta name="theme-color" content="#0f3b2c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="favicon.png" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Patiansen">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Abril+Fatface&family=Nunito+Sans:opsz,wght@6..12,500;6..12,700;6..12,900&display=swap" rel="stylesheet">
 <style>
@@ -30,7 +37,7 @@ h1{font:400 30px/1.05 "Abril Fatface",serif;margin:0;letter-spacing:.5px;flex:1;
 </style>
 <header>
   <button class="ib" id="backBtn" hidden aria-label="Tillbaka">&#8249;</button>
-  <h1 id="title">Patienser</h1>
+  <h1 id="title">Patiansen</h1>
   <button class="ib" id="langBtn" aria-label="Byt språk">EN</button>
   <button class="ib" id="rulesBtn" data-t="rulesB" hidden>Regler</button>
 </header>
@@ -79,6 +86,14 @@ nav #newBtn:hover{background:#f2c862}
 .sheet kbd{display:inline-block;min-width:1.7em;padding:1px 6px;border-radius:6px;background:#fff;border:1px solid #cfc6b0;border-bottom-width:3px;font:700 13px/1.4 "Nunito Sans",sans-serif;text-align:center;color:#1b1d22}
 .keys{list-style:none;padding:0;margin:6px 0 0;display:grid;gap:8px;font-size:15px}
 .keys li{display:grid;grid-template-columns:minmax(0,11em) minmax(0,1fr);gap:10px;align-items:baseline}
+.inst{display:block;margin:0 auto 16px;border:0;border-radius:14px;background:var(--gold);color:#2a1d00;font-weight:700;height:48px;padding:0 22px}
+.fb{max-width:560px;width:100%;margin:0 auto 18px;background:rgba(255,255,255,.06);border-radius:18px;padding:16px 18px}
+.fb h2{font:400 22px/1.1 "Abril Fatface",serif;margin:0 0 4px}
+.fb p{margin:0 0 12px;color:var(--dim);font-size:15px}
+.fb div{display:flex;flex-wrap:wrap;gap:8px}
+.fb a{display:inline-flex;align-items:center;min-height:44px;padding:0 16px;border-radius:12px;background:rgba(255,255,255,.12);color:var(--ink);font-weight:700;text-decoration:none;transition:transform .15s,background .2s}
+.fb a:hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}
+.fb small{display:block;margin-top:10px;color:var(--dim);font-size:13px;user-select:text;-webkit-user-select:text}
 .khint{text-align:center;color:var(--dim);font-size:14px;margin:0 0 20px}
 .khint b{display:inline-block;padding:0 6px;border-radius:5px;background:rgba(255,255,255,.14);color:var(--ink)}
 @media (hover:none){.kbd{display:none!important}}
@@ -187,10 +202,10 @@ const KEY={idioten:'idioten-game',harpan:'harpan-game',pyramid:'pyramid-game'};
 const HASH={idioten:'idioten',harpan:'harpan',pyramiden:'pyramid'};
 const ORDER=['idioten','harpan','pyramid'];
 
-const T={sv:{appT:'Patienser',back:'Tillbaka',rulesB:'Regler',undo:'Ångra',new:'Ny omgång',how:'Så spelar du',play:'Spela',
+const T={sv:{appT:'Patiansen',back:'Tillbaka',rulesB:'Regler',undo:'Ångra',new:'Ny omgång',how:'Så spelar du',play:'Spela',
 played:'spelade',won:'vunna',best:'bästa (kort kvar)',view:'Titta på bordet',langA:'Byt språk',other:'EN',
 sureT:'Är du säker?',sureP:'Din pågående omgång kommer att tas bort och räknas som förlorad.',sureYes:'Ja, starta ny omgång',cancel:'Avbryt',
-drawL:'Kort per drag från leken',kbT:'Tangentbord (på dator)',homeKb:'Tryck <b>1</b>–<b>3</b> för att välja spel',
+drawL:'Kort per drag från leken',kbT:'Tangentbord (på dator)',homeKb:'Tryck <b>1</b>–<b>3</b> för att välja spel',install:'Installera som app',fbT:'Saknar du en patiens?',fbP:'Önska en patiens eller skicka feedback, så läser jag allt.',fbWish:'Önska en patiens',fbMsg:'Ge feedback',fbWishS:'Önskan: ny patiens',fbMsgS:'Feedback på Patiansen',fbWishB:'Hej! Jag skulle vilja att den här patiensen läggs till: ',fbOr:'Eller mejla direkt till',iosInst:'Vill du ha Patiansen som app? Tryck på Dela och välj Lägg till på hemskärmen.',
 keys:{
 idioten:[['<kbd>1</kbd>–<kbd>4</kbd>','Tappa på hög 1–4: slänga kortet eller flytta det till en tom hög'],['<kbd>Mellanslag</kbd>','Ge fyra nya kort']],
 harpan:[['<kbd>Mellanslag</kbd>','Vänd upp kort från leken'],['<kbd>W</kbd> eller <kbd>1</kbd>–<kbd>7</kbd>','Välj kort. W är det översta uppvända kortet från leken, 1–7 är raderna'],['sedan <kbd>1</kbd>–<kbd>7</kbd>','Flytta det valda till den raden'],['sedan <kbd>F</kbd>','Flytta det valda till högarna uppe till höger'],['samma tangent igen eller <kbd>Enter</kbd>','Flytta det valda dit det passar'],['<kbd>A</kbd>','Lägg upp alla kort som går på högarna uppe till höger']],
@@ -206,10 +221,10 @@ rules:{
 idioten:['Fyra kort läggs ut, ett i varje hög.','Titta på de fyra översta korten. Ett kort får slängas om ett annat översta kort i samma färg (♠ ♥ ♦ ♣) är högre. Tappa på högen för att slänga. Ligger tre eller fyra i samma färg överst får alla utom det högsta slängas, ett i taget. Exempel: med 3♥, 7♥ och K♥ överst får både 3♥ och 7♥ slängas. Ess är högst och kan aldrig slängas.','Är en hög tom får du flytta dit det översta kortet från en annan hög. Tappa på den högen du vill flytta från.','När du inte kommer längre: tappa på leken för att lägga fyra nya kort, ett på varje hög.','Du vinner när bara de fyra essen ligger kvar.'],
 harpan:['Målet är att flytta alla kort till de fyra högarna uppe till höger, en hög per färg, från ess till kung.','I de sju raderna bygger du nedåt i omväxlande röd och svart, till exempel svart 7 på röd 8. Du kan flytta flera kort på en gång om de ligger i ordning.','Bara en kung, eller en rad som börjar med kung, får läggas på en tom plats.','Tappa på leken uppe till vänster för att vända upp kort. När leken är slut tappar du igen för att börja om från början.','Tappa på ett kort så flyttas det dit det passar, eller dra det dit du vill. När alla kort är uppvända och leken är slut läggs resten upp automatiskt.'],
 pyramid:['Målet är att ta bort hela pyramiden.','Ta bort två kort som tillsammans blir 13. A är 1, J är 11, Q är 12. En K är 13 och tas bort ensam.','Bara kort som inte täcks av något annat kort får användas.','Tappa på ett kort och sedan på ett till för att para ihop dem. Tappa på en K för att ta bort den.','Tappa på leken för att vända upp ett kort i taget. Det översta vända kortet kan paras ihop med ett kort i pyramiden.','Du får gå igenom leken tre gånger.']}},
-en:{appT:'Solitaire',back:'Back',rulesB:'Rules',undo:'Undo',new:'New game',how:'How to play',play:'Play',
+en:{appT:'Patiansen',back:'Back',rulesB:'Rules',undo:'Undo',new:'New game',how:'How to play',play:'Play',
 played:'played',won:'won',best:'best (cards left)',view:'View the table',langA:'Change language',other:'SV',
 sureT:'Are you sure?',sureP:'Your current game will be removed and counted as a loss.',sureYes:'Yes, start a new game',cancel:'Cancel',
-drawL:'Cards per draw from the deck',kbT:'Keyboard (on a computer)',homeKb:'Press <b>1</b>–<b>3</b> to pick a game',
+drawL:'Cards per draw from the deck',kbT:'Keyboard (on a computer)',homeKb:'Press <b>1</b>–<b>3</b> to pick a game',install:'Install as an app',fbT:'Missing a solitaire?',fbP:'Request a game or send feedback, every message gets read.',fbWish:'Request a game',fbMsg:'Send feedback',fbWishS:'Request: new solitaire',fbMsgS:'Feedback on Patiansen',fbWishB:'Hi! I would like this solitaire to be added: ',fbOr:'Or email directly to',iosInst:'Want Patiansen as an app? Tap Share and choose Add to Home Screen.',
 keys:{
 idioten:[['<kbd>1</kbd>–<kbd>4</kbd>','Tap pile 1–4: discard its card or move it to an empty pile'],['<kbd>Space</kbd>','Deal four new cards']],
 harpan:[['<kbd>Space</kbd>','Turn up cards from the deck'],['<kbd>W</kbd> or <kbd>1</kbd>–<kbd>7</kbd>','Pick cards. W is the top turned card from the deck, 1–7 are the columns'],['then <kbd>1</kbd>–<kbd>7</kbd>','Move the picked cards to that column'],['then <kbd>F</kbd>','Move the picked card to the piles at the top right'],['same key again or <kbd>Enter</kbd>','Move the picked cards where they fit'],['<kbd>A</kbd>','Move every card that can go to the piles at the top right']],
@@ -437,8 +452,20 @@ function home(){
   cur=null;G=null;['backBtn','rulesBtn','nav'].forEach(i=>$(i).hidden=true);$('title').textContent=t().appT;
   board.className='home';board.style.setProperty('--cw','86px');board.style.setProperty('--ch','122px');
   const fan=[{s:'s',r:1},{s:'h',r:13},{s:'d',r:12},{s:'c',r:11}].map(c=>card(c)).join('');
-  board.innerHTML=`<div class="hero"><div class="fan">${fan}</div></div><div class="list">${ORDER.map(k=>{const s=gs(k);return `<button class="tile" data-g="${k}"><span class="tn">${t().names[k]}</span><span class="td">${t().descs[k]}</span><span class="ts">${t().stat(s.w,s.p)}${hasSaved(k)?t().going:''}</span></button>`}).join('')}</div><p class="khint kbd">${t().homeKb}</p>`;
+  board.innerHTML=`<div class="hero"><div class="fan">${fan}</div></div><div class="list">${ORDER.map(k=>{const s=gs(k);return `<button class="tile" data-g="${k}"><span class="tn">${t().names[k]}</span><span class="td">${t().descs[k]}</span><span class="ts">${t().stat(s.w,s.p)}${hasSaved(k)?t().going:''}</span></button>`}).join('')}</div>${fbHtml()}${instHtml()}<p class="khint kbd">${t().homeKb}</p>`;
 }
+const MAIL='hejgauffin@gmail.com';
+const mailto=(su,bo)=>'mailto:'+MAIL+'?subject='+encodeURIComponent(su)+(bo?'&body='+encodeURIComponent(bo):'');
+function fbHtml(){if(MAIL.startsWith('__'))return '';const x=t();return `<section class="fb"><h2>${x.fbT}</h2><p>${x.fbP}</p><div><a href="${mailto(x.fbWishS,x.fbWishB)}">${x.fbWish}</a><a href="${mailto(x.fbMsgS,'')}">${x.fbMsg}</a></div><small>${x.fbOr} ${MAIL}</small></section>`}
+let instEv=null;
+const standalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const pwaHost=location.protocol==='https:'&&!/claude\.ai|claudeusercontent/.test(location.hostname);
+function instHtml(){if(!pwaHost||standalone())return '';if(instEv)return `<button class="inst" id="instBtn">${t().install}</button>`;if(isIOS)return `<p class="khint">${t().iosInst}</p>`;return ''}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;if(!cur)home()});
+addEventListener('appinstalled',()=>{instEv=null;if(!cur)home()});
+board.addEventListener('click',async e=>{if(e.target.id!=='instBtn'||!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;if(!cur)home()});
+if(pwaHost&&'serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 function route(){hideAll();const k=HASH[location.hash.slice(1)];if(k)open(k);else home()}
 const gotoHash=k=>{location.hash=Object.keys(HASH).find(h=>HASH[h]===k)};
 
