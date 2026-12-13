@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
 <title>Patiansen</title>
-<meta name="claude:search" content="Tre patienser att spela i mobilen: Idioten (Aces Up), Harpan (Klondike) och Pyramiden. Man tappar eller drar kort på ett grönt filtbord, med ångra, regler, statistik, konfetti vid vinst och val mellan svenska och engelska.">
+<meta name="claude:search" content="Patienser och kortspel att spela i mobilen: Idioten (Aces Up), Harpan (Klondike), Pyramiden och Blackjack. Man tappar eller drar kort på ett grönt filtbord, med ångra, regler, statistik, konfetti vid vinst och val mellan svenska och engelska.">
 <meta name="theme-color" content="#0f3b2c">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="favicon.png" type="image/png">
@@ -115,6 +115,23 @@ nav #newBtn:hover{background:#f2c862}
 .g-harpan .card span,.g-pyramid .card span{inset:36% 0 0;font-size:calc(var(--cw)*.55)}
 .g-harpan .card.f span,.g-pyramid .card.f span{font-size:calc(var(--cw)*.5)}
 
+.g-blackjack{gap:6px}
+.hv{margin:0 0 6px;text-align:center;color:var(--dim);font-size:15px;font-weight:700}
+.hv b{display:inline-block;min-width:2.2em;margin-left:6px;padding:1px 8px;border-radius:10px;background:rgba(0,0,0,.25);color:var(--ink)}
+.hand{position:relative;flex:none}
+.bjmsg{flex:1;display:grid;place-items:center;text-align:center;font:400 clamp(22px,5vw,32px)/1.1 "Abril Fatface",serif;min-height:40px;padding:4px 0}
+.bjmsg.w{color:var(--gold)}.bjmsg.h{font:700 16px/1.3 "Nunito Sans",sans-serif;color:var(--dim)}
+.bjc{max-width:560px;width:100%;margin:8px auto 12px;display:grid;gap:12px}
+.bal{display:flex;justify-content:space-between;font-size:15px;color:var(--dim)}.bal b{color:var(--ink);font-size:20px;font-weight:900;margin-left:6px}
+.chips{display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.chip{width:58px;height:58px;border-radius:50%;border:5px dashed rgba(255,255,255,.85);font-weight:900;font-size:16px;color:#fff;box-shadow:0 3px 8px rgba(0,0,0,.35),inset 0 0 0 3px rgba(0,0,0,.15);transition:transform .15s}
+.chip:active{transform:scale(.92)}
+.c10{background:#2f6fd6}.c25{background:#c8202f}.c50{background:#d89a1c}.c100{background:#1b1d22}
+.acts{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:10px}
+.acts button{height:52px;border:0;border-radius:14px;background:rgba(255,255,255,.12);font-weight:700;font-size:16px;transition:transform .15s,background .2s}
+.acts button.pri{background:var(--gold);color:#2a1d00}
+.acts button:disabled{opacity:.35}
+@media (hover:hover){.chip:hover{transform:translateY(-4px) rotate(-8deg)}.acts button:not(:disabled):hover{transform:translateY(-2px);background:rgba(255,255,255,.2)}.acts button.pri:not(:disabled):hover{background:#f2c862}}
 .pyr{position:relative;flex:none;margin-bottom:20px}
 .prow{justify-content:center}
 .prow .info{flex:0 1 auto}
@@ -198,45 +215,53 @@ const $=id=>document.getElementById(id),board=$('board');
 const SU=['s','h','d','c'],SY={s:'♠︎',h:'♥︎',d:'♦︎',c:'♣︎'};
 const RL=r=>({1:'A',11:'J',12:'Q',13:'K',14:'A'})[r]||String(r);
 const isRed=c=>c.s==='h'||c.s==='d';
-const KEY={idioten:'idioten-game',harpan:'harpan-game',pyramid:'pyramid-game'};
-const HASH={idioten:'idioten',harpan:'harpan',pyramiden:'pyramid'};
-const ORDER=['idioten','harpan','pyramid'];
+const KEY={idioten:'idioten-game',harpan:'harpan-game',pyramid:'pyramid-game',blackjack:'blackjack-game'};
+const HASH={idioten:'idioten',harpan:'harpan',pyramiden:'pyramid',blackjack:'blackjack'};
+const ORDER=['idioten','harpan','pyramid','blackjack'];
 
 const T={sv:{appT:'Patiansen',back:'Tillbaka',rulesB:'Regler',undo:'Ångra',new:'Ny omgång',how:'Så spelar du',play:'Spela',
 played:'spelade',won:'vunna',best:'bästa (kort kvar)',view:'Titta på bordet',langA:'Byt språk',other:'EN',
 sureT:'Är du säker?',sureP:'Din pågående omgång kommer att tas bort och räknas som förlorad.',sureYes:'Ja, starta ny omgång',cancel:'Avbryt',
-drawL:'Kort per drag från leken',kbT:'Tangentbord (på dator)',homeKb:'Tryck <b>1</b>–<b>3</b> för att välja spel',install:'Installera som app',fbT:'Saknar du en patiens?',fbP:'Önska en patiens eller skicka feedback, så läser jag allt.',fbWish:'Önska en patiens',fbMsg:'Ge feedback',fbWishS:'Önskan: ny patiens',fbMsgS:'Feedback på Patiansen',fbWishB:'Hej! Jag skulle vilja att den här patiensen läggs till: ',fbOr:'Eller mejla direkt till',iosInst:'Vill du ha Patiansen som app? Tryck på Dela och välj Lägg till på hemskärmen.',
+drawL:'Kort per drag från leken',kbT:'Tangentbord (på dator)',homeKb:'Tryck <b>1</b>–<b>4</b> för att välja spel',install:'Installera som app',fbT:'Saknar du en patiens?',fbP:'Önska en patiens eller skicka feedback, så läser jag allt.',fbWish:'Önska en patiens',fbMsg:'Ge feedback',fbWishS:'Önskan: ny patiens',fbMsgS:'Feedback på Patiansen',fbWishB:'Hej! Jag skulle vilja att den här patiensen läggs till: ',fbOr:'Eller mejla direkt till',iosInst:'Vill du ha Patiansen som app? Tryck på Dela och välj Lägg till på hemskärmen.',
 keys:{
 idioten:[['<kbd>1</kbd>–<kbd>4</kbd>','Tappa på hög 1–4: slänga kortet eller flytta det till en tom hög'],['<kbd>Mellanslag</kbd>','Ge fyra nya kort']],
 harpan:[['<kbd>Mellanslag</kbd>','Vänd upp kort från leken'],['<kbd>W</kbd> eller <kbd>1</kbd>–<kbd>7</kbd>','Välj kort. W är det översta uppvända kortet från leken, 1–7 är raderna'],['sedan <kbd>1</kbd>–<kbd>7</kbd>','Flytta det valda till den raden'],['sedan <kbd>F</kbd>','Flytta det valda till högarna uppe till höger'],['samma tangent igen eller <kbd>Enter</kbd>','Flytta det valda dit det passar'],['<kbd>A</kbd>','Lägg upp alla kort som går på högarna uppe till höger']],
+blackjack:[['<kbd>1</kbd>–<kbd>4</kbd>','Lägg en marker: 10, 25, 50 eller 100'],['<kbd>C</kbd>','Rensa insatsen'],['<kbd>Enter</kbd> eller <kbd>Mellanslag</kbd>','Dela ut, eller gå till nästa hand'],['<kbd>H</kbd>','Ta kort'],['<kbd>S</kbd>','Stanna'],['<kbd>D</kbd>','Dubbla']],
 pyramid:[['<kbd>←</kbd> <kbd>→</kbd>','Flytta markören mellan korten du kan ta'],['<kbd>Enter</kbd>','Välj kortet under markören. Två valda kort som blir 13 tas bort'],['<kbd>Mellanslag</kbd>','Vänd upp ett kort från leken']],
 all:[['<kbd>Ctrl</kbd>+<kbd>Z</kbd> eller <kbd>U</kbd>','Ångra'],['<kbd>N</kbd>','Ny omgång'],['<kbd>R</kbd>','Visa reglerna'],['<kbd>Esc</kbd>','Avmarkera, eller gå tillbaka till startsidan']]},draw1:'Dra 1 kort',draw3:'Dra 3 kort',
-names:{idioten:'Idioten',harpan:'Harpan',pyramid:'Pyramiden'},
-descs:{idioten:'Släng kort tills bara de fyra essen är kvar.',harpan:'Den klassiska patiensen. Bygg upp alla färger från ess till kung.',pyramid:'Para ihop kort som blir 13 och riv hela pyramiden.'},
+names:{idioten:'Idioten',harpan:'Harpan',pyramid:'Pyramiden',blackjack:'Blackjack'},
+descs:{idioten:'Släng kort tills bara de fyra essen är kvar.',harpan:'Den klassiska patiensen. Bygg upp alla färger från ess till kung.',pyramid:'Para ihop kort som blir 13 och riv hela pyramiden.',blackjack:'Kom närmare 21 än given utan att gå över.'},
 stat:(w,p)=>p?`${w} vunna av ${p}`:'Inte spelad än',going:' · pågående omgång',
 winT:'Grattis, du gick ut!',winP:{idioten:'Bara de fyra essen ligger kvar. Snyggt spelat.',harpan:'Alla kort ligger i ordning. Snyggt spelat.',pyramid:'Hela pyramiden är borta. Snyggt spelat.'},
 loseT:'Det tog stopp',loseP:{idioten:n=>`${n-4} kort blev kvar utöver essen. Idioten går ut ungefär en gång av sju, så ge den ett försök till.`,pyramid:n=>`${n} kort blev kvar i pyramiden. Pyramiden går sällan ut, så ge den ett försök till.`},
 left:'kort kvar att få bort',deals:n=>n+' givar kvar',empty:'Slut',pleft:'kort kvar i pyramiden',pass:a=>`Varv ${a} av 3`,stockN:n=>n+' kort',
+bj:{dealer:'Given',you:'Du',bal:'Saldo',bet:'Insats',deal:'Dela ut',hit:'Ta kort',stand:'Stanna',dbl:'Dubbla',next:'Nästa hand',clear:'Rensa',reset:'Börja om med 1 000 marker',pick:'Välj insats med markerna',
+win:n=>`Du vann ${n} marker!`,bjw:n=>`Blackjack! Du vann ${n} marker`,lose:'Given vann',push:'Oavgjort, du får tillbaka insatsen',bust:'Över 21, given vann',dbust:n=>`Given gick över 21. Du vann ${n} marker!`,dbj:'Given fick blackjack',broke:'Markerna är slut',hands:'händer',best:'högsta saldo'},
 rules:{
+blackjack:['Målet är att få en hand som är närmare 21 än givens, utan att gå över 21.','Korten 2–10 räknas som sin siffra. J, Q och K är värda 10. A är värt 1 eller 11, det som passar bäst.','Välj insats med markerna och tryck Dela ut. Du och given får två kort var. Ett av givens kort ligger dolt.','Tryck Ta kort så många gånger du vill och Stanna när du är nöjd. Går du över 21 förlorar du direkt.','Dubbla: på dina två första kort kan du dubbla insatsen och få exakt ett kort till.','Given tar kort tills den har minst 17 och stannar sedan.','Vinst ger lika mycket som insatsen. Blackjack, alltså A och ett kort värt 10 direkt, ger 1,5 gånger insatsen. Lika blir oavgjort och du får tillbaka insatsen.','Du börjar med 1 000 marker. Tar de slut kan du börja om.'],
 idioten:['Fyra kort läggs ut, ett i varje hög.','Titta på de fyra översta korten. Ett kort får slängas om ett annat översta kort i samma färg (♠ ♥ ♦ ♣) är högre. Tappa på högen för att slänga. Ligger tre eller fyra i samma färg överst får alla utom det högsta slängas, ett i taget. Exempel: med 3♥, 7♥ och K♥ överst får både 3♥ och 7♥ slängas. Ess är högst och kan aldrig slängas.','Är en hög tom får du flytta dit det översta kortet från en annan hög. Tappa på den högen du vill flytta från.','När du inte kommer längre: tappa på leken för att lägga fyra nya kort, ett på varje hög.','Du vinner när bara de fyra essen ligger kvar.'],
 harpan:['Målet är att flytta alla kort till de fyra högarna uppe till höger, en hög per färg, från ess till kung.','I de sju raderna bygger du nedåt i omväxlande röd och svart, till exempel svart 7 på röd 8. Du kan flytta flera kort på en gång om de ligger i ordning.','Bara en kung, eller en rad som börjar med kung, får läggas på en tom plats.','Tappa på leken uppe till vänster för att vända upp kort. När leken är slut tappar du igen för att börja om från början.','Tappa på ett kort så flyttas det dit det passar, eller dra det dit du vill. När alla kort är uppvända och leken är slut läggs resten upp automatiskt.'],
 pyramid:['Målet är att ta bort hela pyramiden.','Ta bort två kort som tillsammans blir 13. A är 1, J är 11, Q är 12. En K är 13 och tas bort ensam.','Bara kort som inte täcks av något annat kort får användas.','Tappa på ett kort och sedan på ett till för att para ihop dem. Tappa på en K för att ta bort den.','Tappa på leken för att vända upp ett kort i taget. Det översta vända kortet kan paras ihop med ett kort i pyramiden.','Du får gå igenom leken tre gånger.']}},
 en:{appT:'Patiansen',back:'Back',rulesB:'Rules',undo:'Undo',new:'New game',how:'How to play',play:'Play',
 played:'played',won:'won',best:'best (cards left)',view:'View the table',langA:'Change language',other:'SV',
 sureT:'Are you sure?',sureP:'Your current game will be removed and counted as a loss.',sureYes:'Yes, start a new game',cancel:'Cancel',
-drawL:'Cards per draw from the deck',kbT:'Keyboard (on a computer)',homeKb:'Press <b>1</b>–<b>3</b> to pick a game',install:'Install as an app',fbT:'Missing a solitaire?',fbP:'Request a game or send feedback, every message gets read.',fbWish:'Request a game',fbMsg:'Send feedback',fbWishS:'Request: new solitaire',fbMsgS:'Feedback on Patiansen',fbWishB:'Hi! I would like this solitaire to be added: ',fbOr:'Or email directly to',iosInst:'Want Patiansen as an app? Tap Share and choose Add to Home Screen.',
+drawL:'Cards per draw from the deck',kbT:'Keyboard (on a computer)',homeKb:'Press <b>1</b>–<b>4</b> to pick a game',install:'Install as an app',fbT:'Missing a solitaire?',fbP:'Request a game or send feedback, every message gets read.',fbWish:'Request a game',fbMsg:'Send feedback',fbWishS:'Request: new solitaire',fbMsgS:'Feedback on Patiansen',fbWishB:'Hi! I would like this solitaire to be added: ',fbOr:'Or email directly to',iosInst:'Want Patiansen as an app? Tap Share and choose Add to Home Screen.',
 keys:{
 idioten:[['<kbd>1</kbd>–<kbd>4</kbd>','Tap pile 1–4: discard its card or move it to an empty pile'],['<kbd>Space</kbd>','Deal four new cards']],
 harpan:[['<kbd>Space</kbd>','Turn up cards from the deck'],['<kbd>W</kbd> or <kbd>1</kbd>–<kbd>7</kbd>','Pick cards. W is the top turned card from the deck, 1–7 are the columns'],['then <kbd>1</kbd>–<kbd>7</kbd>','Move the picked cards to that column'],['then <kbd>F</kbd>','Move the picked card to the piles at the top right'],['same key again or <kbd>Enter</kbd>','Move the picked cards where they fit'],['<kbd>A</kbd>','Move every card that can go to the piles at the top right']],
+blackjack:[['<kbd>1</kbd>–<kbd>4</kbd>','Add a chip: 10, 25, 50 or 100'],['<kbd>C</kbd>','Clear the bet'],['<kbd>Enter</kbd> or <kbd>Space</kbd>','Deal, or go to the next hand'],['<kbd>H</kbd>','Hit'],['<kbd>S</kbd>','Stand'],['<kbd>D</kbd>','Double']],
 pyramid:[['<kbd>←</kbd> <kbd>→</kbd>','Move the cursor between the cards you can take'],['<kbd>Enter</kbd>','Pick the card under the cursor. Two picked cards that add up to 13 are removed'],['<kbd>Space</kbd>','Turn up a card from the deck']],
 all:[['<kbd>Ctrl</kbd>+<kbd>Z</kbd> or <kbd>U</kbd>','Undo'],['<kbd>N</kbd>','New game'],['<kbd>R</kbd>','Show the rules'],['<kbd>Esc</kbd>','Deselect, or go back to the start page']]},draw1:'Draw 1 card',draw3:'Draw 3 cards',
-names:{idioten:'Aces Up',harpan:'Klondike',pyramid:'Pyramid'},
-descs:{idioten:'Discard cards until only the four aces remain.',harpan:'The classic solitaire. Build every suit from ace to king.',pyramid:'Pair cards that add up to 13 and clear the whole pyramid.'},
+names:{idioten:'Aces Up',harpan:'Klondike',pyramid:'Pyramid',blackjack:'Blackjack'},
+descs:{idioten:'Discard cards until only the four aces remain.',harpan:'The classic solitaire. Build every suit from ace to king.',pyramid:'Pair cards that add up to 13 and clear the whole pyramid.',blackjack:'Get closer to 21 than the dealer without going over.'},
 stat:(w,p)=>p?`${w} won of ${p}`:'Not played yet',going:' · game in progress',
 winT:'Congratulations, you won!',winP:{idioten:'Only the four aces are left. Well played.',harpan:'Every card is in order. Well played.',pyramid:'The whole pyramid is gone. Well played.'},
 loseT:'No more moves',loseP:{idioten:n=>`${n-4} cards were left besides the aces. Aces Up comes out roughly one time in seven, so give it another go.`,pyramid:n=>`${n} cards were left in the pyramid. Pyramid rarely comes out, so give it another go.`},
 left:'cards left to clear',deals:n=>n+(n===1?' deal left':' deals left'),empty:'Empty',pleft:'cards left in the pyramid',pass:a=>`Pass ${a} of 3`,stockN:n=>n+(n===1?' card':' cards'),
+bj:{dealer:'Dealer',you:'You',bal:'Balance',bet:'Bet',deal:'Deal',hit:'Hit',stand:'Stand',dbl:'Double',next:'Next hand',clear:'Clear',reset:'Start over with 1,000 chips',pick:'Pick your bet with the chips',
+win:n=>`You won ${n} chips!`,bjw:n=>`Blackjack! You won ${n} chips`,lose:'Dealer wins',push:'Push, your bet is returned',bust:'Over 21, dealer wins',dbust:n=>`Dealer went over 21. You won ${n} chips!`,dbj:'Dealer has blackjack',broke:'You are out of chips',hands:'hands',best:'best balance'},
 rules:{
+blackjack:['The goal is a hand closer to 21 than the dealer\'s, without going over 21.','Cards 2–10 count as their number. J, Q and K are worth 10. A is worth 1 or 11, whichever is better.','Pick your bet with the chips and tap Deal. You and the dealer get two cards each. One of the dealer\'s cards is face down.','Tap Hit as many times as you like and Stand when you are happy. Go over 21 and you lose at once.','Double: on your first two cards you can double your bet and get exactly one more card.','The dealer draws until reaching at least 17, then stands.','A win pays the same as your bet. Blackjack, an A and a card worth 10 right away, pays 1.5 times your bet. A tie is a push and your bet is returned.','You start with 1,000 chips. If they run out you can start over.'],
 idioten:['Four cards are dealt, one on each pile.','Look at the four top cards. A card may be discarded if another top card of the same suit (♠ ♥ ♦ ♣) is higher. Tap the pile to discard. If three or four top cards share a suit, all but the highest may be discarded, one at a time. Example: with 3♥, 7♥ and K♥ on top, both 3♥ and 7♥ can go. Aces are high and can never be discarded.','When a pile is empty you may move the top card of another pile into it. Tap the pile you want to move from.','When you are stuck: tap the deck to deal four new cards, one on each pile.','You win when only the four aces remain.'],
 harpan:['The goal is to move every card to the four piles at the top right, one pile per suit, from ace to king.','In the seven columns you build down in alternating red and black, for example a black 7 on a red 8. You can move several cards at once if they are in order.','Only a king, or a run starting with a king, may be placed in an empty space.','Tap the deck at the top left to turn up cards. When it runs out, tap again to start over.','Tap a card to move it where it fits, or drag it where you want it. When every card is face up and the deck is empty, the rest is played out automatically.'],
 pyramid:['The goal is to clear the whole pyramid.','Remove two cards that add up to 13. A is 1, J is 11, Q is 12. A K is 13 and is removed on its own.','Only cards not covered by another card can be used.','Tap one card and then another to pair them. Tap a K to remove it.','Tap the deck to turn up one card at a time. The top turned card can be paired with a card in the pyramid.','You may go through the deck three times.']}}};
@@ -418,6 +443,81 @@ GM.pyramid={
   }
 };
 
+GM.blackjack={
+  ownKeys:true,
+  shoe(){const s=[];for(let k=0;k<6;k++)s.push(...mkDeck(false));for(let i=s.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[s[i],s[j]]=[s[j],s[i]]}s.forEach((c,i)=>c.id+='-'+i);return s},
+  init(){const bal=G&&G.bal!=null?G.bal:1000;return{shoe:this.shoe(),bal,bet:0,last:25,phase:'bet',p:[],d:[],res:null}},
+  draw(hide){if(G.shoe.length<60)G.shoe=this.shoe();const c=G.shoe.pop();if(hide)c.d=true;fresh.add(c.id);return c},
+  val(h){let t=0,a=0;for(const c of h){if(c.d)continue;t+=c.r>10?10:c.r;if(c.r===1)a++}return a&&t+10<=21?t+10:t},
+  nat(h){return h.length===2&&!h.some(c=>c.d)&&this.val(h)===21},
+  tap(k){
+    const b=t().bj;
+    if(k.startsWith('chip:')){if(G.phase!=='bet')return;const v=+k.slice(5);if(G.bet+v>G.bal)return shake(k);G.bet+=v;return render()}
+    if(k==='clear'){if(G.phase==='bet'){G.bet=0;render()}return}
+    if(k==='reset'){Object.assign(G,{bal:1000,bet:0,phase:'bet',p:[],d:[],res:null});return render()}
+    if(k==='nexth')return this.next();
+    if(k==='deal'){
+      if(G.phase!=='bet')return;if(!G.bet)return shake('deal');
+      G.bal-=G.bet;G.last=G.bet;G.res=null;G.p=[this.draw()];G.d=[this.draw()];G.p.push(this.draw());G.d.push(this.draw(true));G.phase='play';
+      const hole=Object.assign({},G.d[1],{d:false});
+      if(this.nat(G.p)||this.nat([G.d[0],hole]))return this.settle();
+      return render();
+    }
+    if(G.phase!=='play')return;
+    if(k==='hit'){G.p.push(this.draw());const v=this.val(G.p);if(v>21)return this.settle();if(v===21)return this.stand();return render()}
+    if(k==='stand')return this.stand();
+    if(k==='dbl'){if(G.p.length!==2||G.bal<G.bet)return shake('dbl');G.bal-=G.bet;G.bet*=2;G.dbl=true;G.p.push(this.draw());if(this.val(G.p)>21)return this.settle();return this.stand()}
+  },
+  next(){if(G.phase!=='done')return;Object.assign(G,{phase:'bet',p:[],d:[],res:null,dbl:false,bet:G.last<=G.bal?G.last:0});render()},
+  stand(){
+    busy=true;G.phase='dealer';G.d[1].d=false;render();
+    const step=()=>{if(cur!=='blackjack'||G.phase!=='dealer'){busy=false;return}if(this.val(G.d)<17){G.d.push(this.draw());render();setTimeout(step,550)}else{busy=false;this.settle()}};
+    setTimeout(step,550);
+  },
+  settle(){
+    G.d.forEach(c=>c.d=false);
+    const pv=this.val(G.p),dv=this.val(G.d),pb=this.nat(G.p)&&!G.dbl,db=this.nat(G.d),bet=G.bet;let r;
+    if(pv>21)r={k:'bust'};
+    else if(pb&&!db)r={k:'bjw',n:Math.floor(bet*1.5)};
+    else if(db&&!pb)r={k:'dbj'};
+    else if(pb&&db)r={k:'push'};
+    else if(dv>21)r={k:'dbust',n:bet};
+    else if(pv>dv)r={k:'win',n:bet};
+    else if(pv<dv)r={k:'lose'};
+    else r={k:'push'};
+    if(r.n!=null)G.bal+=bet+r.n;else if(r.k==='push')G.bal+=bet;
+    G.res=r;G.phase='done';G.bet=0;
+    const s=gs('blackjack');s.p++;if(r.n!=null)s.w++;s.b=Math.max(s.b||1000,G.bal);saveSt();
+    render();if(r.k==='bjw')confetti();
+  },
+  key(k){
+    if(G.phase==='bet'){const n=+k;if(k.length===1&&n>=1&&n<=4){this.tap('chip:'+[10,25,50,100][n-1]);return true}
+      if(k==='c'){this.tap('clear');return true}if(k==='enter'||k===' '){this.tap(G.bal>=10||G.bet?'deal':'reset');return true}}
+    if(G.phase==='play'){if(k==='h'||k===' '){this.tap('hit');return true}if(k==='s'||k==='enter'){this.tap('stand');return true}if(k==='d'){this.tap('dbl');return true}}
+    if(G.phase==='done'&&(k==='enter'||k===' ')){this.next();return true}
+    return false;
+  },
+  check(){return null},
+  render(){
+    if(G.phase==='dealer'&&!busy)setTimeout(()=>{if(cur==='blackjack'&&G.phase==='dealer'&&!busy)this.stand()},300);
+    const b=t().bj,W=board.clientWidth-32,H=board.clientHeight;
+    const cw=Math.max(44,Math.min(W/4.4,110,(H-300)/(1.42*2))),ch=size(cw);
+    const hand=h=>{const n=h.length,off=n>1?Math.min(cw*.6,(W-cw)/(n-1)):0,x0=(W-cw-(n-1)*off)/2;
+      return `<div class="hand" style="height:${ch}px">${h.map((c,i)=>card(c,{x:x0+i*off,cls:fresh.has(c.id)?' new':''})).join('')}</div>`};
+    const dv=G.d.length?this.val(G.d):'',pv=G.p.length?this.val(G.p):'';
+    let msg='',mc='';const r=G.res;
+    if(r){msg=typeof b[r.k]==='function'?b[r.k](r.n):b[r.k];mc=r.n!=null?' w':''}
+    else if(G.phase==='bet'){msg=G.bal>=10||G.bet?b.pick:b.broke;mc=' h'}
+    let ctr;
+    if(G.phase==='bet'){
+      ctr=(G.bal<10&&!G.bet)?`<div class="acts"><button class="pri" data-k="reset">${b.reset}</button></div>`:
+      `<div class="chips">${[10,25,50,100].map(v=>`<button class="chip c${v}" data-k="chip:${v}" aria-label="${v}">${v}</button>`).join('')}</div><div class="acts"><button data-k="clear">${b.clear}</button><button class="pri" data-k="deal"${G.bet?'':' disabled'}>${b.deal}</button></div>`;
+    }else if(G.phase==='done'){ctr=`<div class="acts"><button class="pri" data-k="nexth">${b.next}</button></div>`}
+    else{const dis=G.phase!=='play'?' disabled':'';ctr=`<div class="acts"><button data-k="hit"${dis}>${b.hit}</button><button data-k="stand"${dis}>${b.stand}</button><button data-k="dbl"${dis||(G.p.length!==2||G.bal<G.bet?' disabled':'')}>${b.dbl}</button></div>`}
+    board.innerHTML=`<p class="hv">${b.dealer}${dv!==''?`<b>${dv}</b>`:''}</p>${hand(G.d)}<div class="bjmsg${mc}">${msg}</div>${hand(G.p)}<p class="hv" style="margin:6px 0 0">${b.you}${pv!==''?`<b>${pv}</b>`:''}</p><div class="bjc"><div class="bal"><span>${b.bal}<b>${G.bal}</b></span><span>${b.bet}<b>${G.bet}</b></span></div>${ctr}</div>`;
+    fresh.clear();
+  }
+};
 function save(){if(!cur)return;try{localStorage.setItem(KEY[cur],JSON.stringify(Object.assign({},G,{over})))}catch(e){}}
 function hasSaved(k){try{const s=JSON.parse(localStorage.getItem(KEY[k]));return !!(s&&!s.over)}catch(e){return false}}
 function render(){
@@ -435,7 +535,7 @@ function finish(r){
   setTimeout(()=>show('end'),r.win?1400:450);
 }
 function stats(id){
-  const s=gs(cur),cells=[[s.p,t().played],[s.w,t().won]];if(cur!=='harpan')cells.push([s.b==null?'–':s.b,t().best]);
+  const s=gs(cur),bj=cur==='blackjack',cells=[[s.p,bj?t().bj.hands:t().played],[s.w,t().won]];if(bj)cells.push([s.b==null?'–':s.b,t().bj.best]);else if(cur!=='harpan')cells.push([s.b==null?'–':s.b,t().best]);
   $(id).innerHTML=cells.map(([v,l])=>`<div><strong>${v}</strong>${l}</div>`).join('');
 }
 function newGame(){G=GM[cur].init();hist=[];over=false;sel=null;kc=null;busy=false;hide('end');hide('confirm');render()}
@@ -443,7 +543,7 @@ function undo(){if(!hist.length||busy)return;G=JSON.parse(hist.pop());over=false
 
 function open(k){
   cur=k;hist=[];sel=null;kc=null;busy=false;over=false;
-  $('backBtn').hidden=false;$('rulesBtn').hidden=false;$('nav').hidden=false;$('title').textContent=t().names[k];
+  $('backBtn').hidden=false;$('rulesBtn').hidden=false;$('nav').hidden=k==='blackjack';$('title').textContent=t().names[k];
   let s=null;try{s=JSON.parse(localStorage.getItem(KEY[k]))}catch(e){}
   if(s&&!s.over){delete s.over;G=s;board.className='game g-'+k;requestAnimationFrame(render)}else{G=GM[k].init();board.className='game g-'+k;requestAnimationFrame(render)}
   if(!gs(k).p&&!(s&&!s.over))showRules();
@@ -538,8 +638,9 @@ addEventListener('keydown',e=>{
   if(e.altKey)return;
   if(!cur){const n=+k;if(!e.ctrlKey&&!e.metaKey&&n>=1&&n<=ORDER.length)gotoHash(ORDER[n-1]);return}
   if(e.ctrlKey||e.metaKey){if(k==='z'){e.preventDefault();undo()}return}
+  if(GM[cur].ownKeys){if(!busy&&!e.repeat&&GM[cur].key(k)){e.preventDefault();return}}
   if(k==='u'||k==='backspace'){e.preventDefault();undo();return}
-  if(k==='n'){$('newBtn').click();return}
+  if(k==='n'){if(!$('nav').hidden)$('newBtn').click();return}
   if(k==='r'||k==='?'){showRules();return}
   if(over||busy||e.repeat&&k===' ')return;
   if(GM[cur].key(k))e.preventDefault();
